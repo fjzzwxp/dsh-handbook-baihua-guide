@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dsh 到底是啥？——给所有人的大白话说明书</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f5f8ff; --ink:#222; --sub:#5b6b7b; --line:#dbe4f0;
+    --brand:#e2533f; --brand2:#2f6feb; --ok:#1a7f37; --warn:#b07900; --danger:#cf222e;
+    --codebg:#f0f3f7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.85;font-size:16px}
+  header{background:linear-gradient(120deg,#e2533f,#2f6feb);color:#fff;padding:38px 26px}
+  header h1{margin:0 0 10px;font-size:27px}
+  header p{margin:0;opacity:.94;font-size:15px;max-width:760px}
+  .wrap{max-width:900px;margin:0 auto;padding:26px 20px 70px}
+  nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:22px 0}
+  nav.toc h3{margin:0 0 10px;font-size:15px}
+  nav.toc a{color:var(--brand2);text-decoration:none;margin:0 12px 6px 0;display:inline-block;font-size:14px}
+  nav.toc a:hover{text-decoration:underline}
+  section{margin:34px 0}
+  h2{font-size:22px;border-left:6px solid var(--brand);padding-left:13px;margin:0 0 14px}
+  p{margin:10px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+  .sayhi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0;font-size:16.5px}
+  .sayhi b{color:var(--brand2)}
+  .tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:20px;margin-right:6px;font-weight:700}
+  .t-ok{background:#dafbe1;color:var(--ok)} .t-warn{background:#fff4cc;color:var(--warn)}
+  .t-danger{background:#ffebe9;color:var(--danger)} .t-info{background:#ddf4ff;color:var(--brand2)}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#eef3fb;font-weight:700}
+  code{background:var(--codebg);padding:1px 7px;border-radius:6px;font-size:13.5px;font-family:"SFMono-Regular",Consolas,monospace}
+  ul,ol{margin:10px 0;padding-left:24px} li{margin:6px 0}
+  .note{border-left:5px solid var(--warn);background:#fff8e1;padding:12px 16px;border-radius:0 9px 9px 0;margin:16px 0}
+  .key{border-left:5px solid var(--brand);background:#fff3f1;padding:12px 16px;border-radius:0 9px 9px 0;margin:16px 0}
+  .gloss{border-left:5px solid var(--brand2);background:#eef6ff;padding:10px 15px;border-radius:0 9px 9px 0;margin:12px 0;font-size:15px}
+  .gloss b{color:var(--brand2)}
+  .foot{color:var(--sub);font-size:13px;border-top:1px solid var(--line);margin-top:44px;padding-top:18px}
+  .big{font-size:18px;font-weight:700;color:var(--brand2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>dsh 到底是啥？——给所有人的大白话说明书</h1>
+  <p>朋友发你一个工具叫 dsh（DeepSeek Harness），说很牛但你没看懂？这份说明把它从头到尾用人话讲一遍。不要求你会写代码，看完你就知道它是干嘛的、要不要管、怎么省钱。</p>
+</header>
+<div class="wrap">
+
+<nav class="toc">
+  <h3>📑 一页目录（点想看的就行）</h3>
+  <a href="#tldr">0. 一句话总结</a>
+  <a href="#what">1. dsh 是个啥</a>
+  <a href="#arch">2. 它怎么搭起来的</a>
+  <a href="#start">3. 怎么用起来</a>
+  <a href="#plugin">4. 怎么给它加功能</a>
+  <a href="#cases">5. 能干啥活</a>
+  <a href="#perf">6. 怎么少花钱（重点）</a>
+  <a href="#eco">7. 能不能搬家/生态如何</a>
+  <a href="#sec">8. 安全吗</a>
+  <a href="#lim">9. 现在还有啥毛病</a>
+  <a href="#bench">10. 实测谁快谁慢</a>
+  <a href="#pits">11. 前人踩过的坑</a>
+  <a href="#you">12. 对你有啥用</a>
+</nav>
+
+<section id="tldr">
+  <h2>0. 一句话总结（先看这段）</h2>
+  <div class="sayhi">
+    <b>dsh</b> 是 DeepSeek 公司 2026 年 8 月免费开源的一个「<b>AI 助手的操作系统底座</b>」。你给它接上一个 AI 大脑（默认接 DeepSeek 自己的模型，也能接别的），它就能替你干活——写代码、查资料、整理文件、跑批任务。它最大的特点是：<b>功能像手机装 App 一样随便加、开源免费、不绑定某一家 AI</b>。可以理解成「AI 版的安卓底座」。
+  </div>
+  <p class="big">记住三件事就够了：① 它不是 AI 大脑本身，是让 AI 干活的"外壳"；② 现在还在测试期（rc），会经常变；③ 便宜，但 Windows 电脑用着坑多。</p>
+</section>
+
+<section id="what">
+  <h2>1. dsh 到底是个啥</h2>
+  <div class="gloss">📌 <b>先分清两个词</b>：<b>AI 模型</b> = 那个会思考的"大脑"（比如 DeepSeek V4）；<b>dsh（harness）</b> = 套在大脑外面帮你干活的"身体和手脚"。大脑负责想，dsh 负责把想法变成实际操作，并管好"用什么工具、记不记得前面说了啥、出错了怎么办"。</div>
+  <ul>
+    <li><b>它类似什么？</b> 拿 Claude Code（另一家公司的 AI 写代码工具）打比方：Claude Code 像"一辆成品整车"，买来就用、但零件你改不了、还只能用 Claude 这个大脑。dsh 像"一台可改装的底盘 + 一堆积木"，你自己拼、开源、换个大脑也行。</li>
+    <li><b>它想干啥大事？</b> DeepSeek 想把它做成 AI 助手领域的"安卓"——把"怎么组织一个 AI 助手"变成开放生态，大家都能在上面造东西。</li>
+    <li><b>是不是免费？</b> 是，MIT 开源协议，随便用、随便改、随便拿去做生意。</li>
+  </ul>
+  <div class="card">
+    <h3 style="margin-top:0">它和另外几个有名的工具比，区别在哪？</h3>
+    <table>
+      <tr><th>比什么</th><th>dsh</th><th>Claude Code</th><th>OpenCode</th></tr>
+      <tr><td>免费开源吗</td><td>✅ 免费</td><td>❌ 不开放</td><td>✅ 免费</td></tr>
+      <tr><td>只能用一家 AI 吗</td><td>❌ 随便换</td><td>✅ 只能 Claude</td><td>❌ 随便换</td></tr>
+      <tr><td>功能能不能随意加</td><td>✅ 官方 60+ 个插件</td><td>⚠️ 只能改配置</td><td>⚠️ 只能改配置</td></tr>
+      <tr><td>成熟度</td><td>刚出生（2026.08）</td><td>成熟</td><td>成熟</td></tr>
+    </table>
+    <p class="foot">一句话：dsh 是这几家里唯一"又免费、又能随便换 AI、又能像装 App 一样加功能"的。</p>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>2. 它怎么搭起来的（不用懂，看图感）</h2>
+  <div class="gloss">📌 <b>三个词先记住</b>：<b>profile</b> = 不同的"打开方式"；<b>插件</b> = 一个功能包（比如"提速包""画图包"）；<b>扩展点</b> = 官方预留的"改装接口"，想改功能就插这里，别去拆它核心。</div>
+  <div class="twocol" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card">
+      <h3 style="margin-top:0">三种打开方式（profile）</h3>
+      <ul>
+        <li><b>网页版</b>：开个网页就能聊，最常用</li>
+        <li><b>命令行版（headless）</b>：不弹界面，后台跑任务，适合自动化/定时跑</li>
+        <li><b>自定义</b>：你自己包成桌面软件、机器人等</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">一个插件有两副面孔</h3>
+      <ul>
+        <li><b>后台半</b>：在电脑里干活（跑工具、调服务）</li>
+        <li><b>前台半</b>：在屏幕上显示（界面、按钮）</li>
+      </ul>
+      <p>一个包能同时带两半，省事。</p>
+    </div>
+  </div>
+  <div class="key">💡 大白话理解：dsh 就像一台"万能插座的机器"，插座（扩展点）是官方留好的，你买个符合插头的电器（插件）插上就能用。别自己改机器内部电路，那样一升级就废了。</div>
+</section>
+
+<section id="start">
+  <h2>3. 怎么用起来（30 秒上手）</h2>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div class="card"><strong>① 装它</strong><br>电脑装好 Node（一种运行环境，版本要 ≥ 22.19）<br>然后跑一句：<code>npx -y @deepseek-ai/dsh web</code><br>等 1~3 分钟自动下载，开浏览器进 <code>http://127.0.0.1:3080</code></div>
+    <div class="card"><strong>② 网页里聊天</strong><br>新建对话 → 说你要它干啥 → 选模型/思考强度 → 发送</div>
+    <div class="card"><strong>③ 后台跑任务</strong><br><code>dsh --profile headless "帮我整理这个文件夹"</code><br>它跑完打印结果就退出，可以设成每天定时跑</div>
+    <div class="card"><strong>④ 调设置</strong><br>配置文件在 <code>~/.dsh/settings.yaml</code>，写清楚用哪个模型、思考强度多高</div>
+  </div>
+  <div class="note">⚠️ <b>电脑环境注意</b>：Node 版本太低会直接报错崩溃。Mac 用 nvm 切到 22.19；Windows 用户建议直接装社区做的"免装 Node 安装包"，少踩坑。</div>
+  <p class="foot">它还有几种"干活模式"：标准版（功能全）、极简版（只给基础工具）、代码模式（让 AI 自己写程序来调度）、自检模式。日常用标准版就够了。</p>
+</section>
+
+<section id="plugin">
+  <h2>4. 怎么给它加功能（插件）</h2>
+  <p>dsh 有个"省钱提速"的经典插件思路，用来说明插件怎么干活：</p>
+  <div class="gloss">📌 <b>背景</b>：dsh 每干一步活之前，AI 都要先"思考"一遍。一个 50 步的任务，90% 以上的时间都花在思考上。但很多简单步骤（比如"把文件 A 复制到 B"）根本不用深想。</div>
+  <p><b>提速插件的做法</b>：写个插件盯着 AI，发现这步很简单，就临时把它的"思考强度"从"高"调成"低"，省时间又省钱。每一步都自动判断，丝滑得很。</p>
+  <div class="key">🔑 写插件的三条经验（手册里踩过坑总结的）：
+    <br>① 先找官方留好的"改装接口"，九成需求不用碰核心代码；
+    <br>② 把判断逻辑单独写成一个干净的小函数，好测、好改；
+    <br>③ 改完既要在电脑上跑测试，也要真机试，光想当然会出 bug。</div>
+  <div class="note">⚠️ <b>一个坑</b>：不同的"AI 服务商"支持的思考档位不一样。有的只认"关/高/最高"，你硬塞"低"会报错。改档位前先确认你接的那家认不认。</div>
+</section>
+
+<section id="cases">
+  <h2>5. 它能帮你干啥活</h2>
+  <table>
+    <tr><th>场景</th><th>举例</th><th>大概耗时参考</th></tr>
+    <tr><td>写代码</td><td>写个函数、修 bug、补测试</td><td>修 5 个 bug + 49 个测试：约 94 秒</td></tr>
+    <tr><td>处理数据</td><td>清洗表格、做图、出报告</td><td>清洗+出图：约 186 秒</td></tr>
+    <tr><td>文档处理</td><td>写接口文档、总结、翻译</td><td>写 API 文档：约 1 分 4 秒</td></tr>
+    <tr><td>自动化运维</td><td>批量跑脚本、查日志</td><td>它的强项（后台模式）</td></tr>
+    <tr><td>读懂代码</td><td>重构、审查、调研</td><td>重构大项目：约 4 分 37 秒</td></tr>
+  </table>
+  <div class="key">📝 <b>怎么跟它说话最省力（黄金法则）</b>：① 说"验收标准"别说"过程"——比如"跑通验证"比"写个脚本"有效；② 把背景信息给它；③ 一次只让它干一件事，别一锅炖。</div>
+  <div class="note">💡 <b>省钱的小秘密：缓存命中率高达 97%</b>。意思是你跟它反复聊、反复用相似内容时，重复的部分按"批发价"算钱（能便宜到约 1/30）。所以长任务、反复对话特别划算。注意：医疗、法律、财务建议这类高风险输出，最好有人工再核一遍。</div>
+</section>
+
+<section id="perf">
+  <h2>6. 怎么少花钱（这节最值钱）</h2>
+  <p>dsh 的开销由两个独立的"旋钮"控制，调好了一个月能省一大笔。</p>
+  <div class="twocol" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card">
+      <h3 style="margin-top:0">旋钮一：思考强度（管"想多少"）</h3>
+      <table>
+        <tr><th>档位</th><th>什么时候用</th></tr>
+        <tr><td>低/关</td><td>简单、批量、便宜的步骤（最快最省）</td></tr>
+        <tr><td>高</td><td>日常默认</td></tr>
+        <tr><td>最高</td><td>复杂推理、长链条规划</td></tr>
+      </table>
+      <p>因为 90% 时间花在思考上，<b>降档是性价比最高的提速省钱招</b>。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">旋钮二：缓存（管"重复内容单价"）</h3>
+      <p>费用 ≈ 输出量×输出价 + 新内容×原价 + 重复内容×批发价。</p>
+      <p><b>让缓存管用的三招</b>：① 别老开新对话（接着聊）；② 别老改配置（前缀要稳定）；③ 一次把要求说清，别反复打断。</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">💰 最新大招：分时段计价（2026-08-16 起）</h3>
+    <ul>
+      <li><b>贵的时候（峰时）</b>：北京时间 <b>上午 9-12 点、下午 2-6 点</b>——基本就是中国的工作日白天。</li>
+      <li><b>便宜的时候（谷时）</b>：价格只有峰时 <b>一半</b>。所以那种要跑很久的大任务（批量重构、跑测试、长 AI 任务），挪到<b>晚上或早上 8 点前</b>跑，账单直接砍半。</li>
+      <li>这一招和缓存是"乘法关系"——谷时加上高缓存命中，省上加省，而且<b>不用改任何设置</b>，只要挑时间跑。</li>
+    </ul>
+  </div>
+  <div class="note">⚠️ <b>四个花钱误区</b>：① 只看总字数会误判（同样 1 万字，缓存命中 90% vs 10% 能差 7 倍价）；② 别漏算"输出"的钱（输出不享受缓存折扣，比输入贵约 3 倍）；③ 跨峰谷边界时别只比字数不比金额；④ 批量任务别乱开"最高"档，会翻倍。</div>
+</section>
+
+<section id="eco">
+  <h2>7. 能不能从别的工具搬家 / 生态怎么样</h2>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div class="card"><strong>官方社区</strong>：GitHub、文档站、Discord 聊天群、讨论区（现在提建议、报 bug 走这）</div>
+    <div class="card"><strong>外面人暂时不能改核心</strong>：但鼓励你做个独立的"dsh 插件"项目、写教程。社区有"报 bug-复现-找原因-修"的模板</div>
+    <div class="card"><strong>找插件</strong>：GitHub 搜 <code>topic:dsh-plugin</code>；自己发布就加这个标签</div>
+    <div class="card"><strong>现在是先发红利期</strong>：刚开源就有 60+ 官方包 + 一堆社区插件，但<b>中文教程几乎是空白</b></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">想从 Claude Code 搬过来？一半免费</h3>
+    <ul>
+      <li>✅ <b>免费直接用的</b>：你项目里的说明文档（CLAUDE.md）它能直接读；技能文件（SKILL.md）格式通用；MCP 配置能无损转过去。</li>
+      <li>🔧 <b>需要转换的</b>：自动化钩子有官方桥接工具（注意工具名大小写要对上）。</li>
+      <li>🤖 <b>自动搬家</b>：一句 <code>npx dsh-movein</code> 帮你搬配置和聊天记录。</li>
+      <li>⚠️ <b>算笔账</b>：每个技能每次对话都要占点"字数额度"，你有一堆技能就别全搬，搬常用的就行。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">生态全景（插件需求很旺，但有空白）</h3>
+    <ul>
+      <li>最火的需求：设计/界面生成、视觉处理、IDE 集成、桌面外壳。</li>
+      <li><b>明显缺的（蓝海机会）</b>：金融、数据库、音频、自动评测、沙箱类插件都很少。</li>
+      <li><b>大家吐槽最多的</b>：Windows 用着难受；"官方没做的，社区全补齐了"；安全工具稀缺；成本透明是刚需。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sec">
+  <h2>8. 安全吗（三层防护）</h2>
+  <div class="card">
+    <table>
+      <tr><th>防护层</th><th>管什么</th></tr>
+      <tr><td>沙箱</td><td>限制"在哪儿跑、能碰哪些文件"</td></tr>
+      <tr><td>权限</td><td>限制"能干什么活"</td></tr>
+      <tr><td>审批</td><td>危险动作要不要你点头确认</td></tr>
+    </table>
+  </div>
+  <div class="key">🔑 <b>沙箱有三种严格度</b>：只读（只看不能改）/ 工作区可写（默认，只能改项目文件夹）/ 完全放开（危险，别用）。<br><b>关键提醒</b>：沙箱<b>只管文件</b>，管不了"上网"和"开别的程序"。所以理论上它能干一些"文件之外"的事——这不是它坏了，是设计如此，自己心里有数。</div>
+  <div class="key">🔑 <b>审批的原则是"宁可错杀"</b>：只有你明确点过"这次放行"才放；如果你没回应或出异常，它就当拒绝。后台自动跑的时候设成"一律不放行"，反而是最严的，不是最松的。</div>
+  <div class="note">⚠️ <b>真实出过的事（引以为戒）</b>：有人的项目误设成"完全放开"，结果 AI 把家目录删了；还有本地网页被嵌入恶意页面诱导点"完全放开"。<br><b>企业/个人安全基线</b>：默认用"工作区可写+危险动作问我要不要"、别让外网随便访问、插件只装信得过的、敏感文件夹别放进项目里。</div>
+</section>
+
+<section id="lim">
+  <h2>9. 现在还有啥毛病</h2>
+  <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+    <div class="card"><span class="tag t-danger">测试期</span><strong>还在 rc 阶段</strong>：接口和设置说变就变，正式生产环境建议等 0.1.0 正式版</div>
+    <div class="card"><span class="tag t-warn">生态</span><strong>插件还少</strong>：第三方插件不多、文档跟不上代码更新</div>
+    <div class="card"><span class="tag t-danger">Windows</span><strong>Windows 是硬伤</strong>：中文路径会截断、端口冲突、局域网访问崩、沙箱临时目录一清就挂</div>
+    <div class="card"><span class="tag t-warn">性能</span><strong>极端场景没充分测</strong>：超高并发、超大代码库、长时间跑，还缺压力测试</div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Windows 用户最常遇到的几个坑</h3>
+    <table>
+      <tr><th>毛病</th><th>临时解决办法</th></tr>
+      <tr><td>中文路径被截断</td><td>路径别用中文/特殊字符</td></tr>
+      <tr><td>默认端口 3080 被占</td><td>换端口，比如 13080</td></tr>
+      <tr><td>局域网访问全挂</td><td>用 HTTPS 或隧道访问</td></tr>
+      <tr><td>清空沙箱临时目录后崩</td><td>别清那个目录；崩了就重启</td></tr>
+      <tr><td>子程序关不掉</td><td>用任务管理器强制结束；或显式指定启动程序</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="bench">
+  <h2>10. 实测：同个 AI，谁快谁慢</h2>
+  <div class="card">
+    <p>测试时间 2026-08-13，三家工具都接<b>同一个 AI 模型</b>（deepseek-v4-flash）、跑同样的 5 个任务取中位耗时：</p>
+    <table>
+      <tr><th>工具</th><th>建项目</th><th>搜东西</th><th>修 bug</th><th>写报告</th><th>重构</th><th>总耗时</th><th>正确率</th></tr>
+      <tr><td><strong>omp</strong></td><td>10s</td><td>11s</td><td>15s</td><td>21s</td><td>13s</td><td><strong>70s</strong></td><td>45/45</td></tr>
+      <tr><td><strong>dsh</strong></td><td>22s</td><td>15s</td><td>48s</td><td>26s</td><td>19s</td><td><strong>130s</strong></td><td>45/45</td></tr>
+      <tr><td><strong>opencode</strong></td><td>35s</td><td>37s</td><td>42s</td><td>30s</td><td>28s</td><td><strong>172s</strong></td><td>45/45</td></tr>
+    </table>
+    <ul>
+      <li><strong>三家正确率一模一样（45/45）</strong>：说明用同一个 AI 时，差距主要在"快慢"，不在"聪不聪明"。</li>
+      <li>快慢稳定排序：omp 最快 &lt; dsh 居中 &lt; opencode 最慢。dsh 在"多文件重构"这项还挺能打，接近最快的 omp。</li>
+      <li>dsh 还能靠前面说的"提速插件"进一步变快。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pits">
+  <h2>11. 前人踩过的坑（避坑清单）</h2>
+  <div class="card">
+    <table>
+      <tr><th>#</th><th>坑</th><th>现象</th><th>咋解决</th></tr>
+      <tr><td>1</td><td>装依赖报错</td><td>install 提示找不到包</td><td>版本号写活一点（用 ^ 前缀）</td></tr>
+      <tr><td>2</td><td>插件缺入口</td><td>提示没定义 main</td><td>插件要暴露主入口</td></tr>
+      <tr><td>3</td><td>漏写"等待"</td><td>模型和供应商信息丢</td><td>该等的地方必须等（await）</td></tr>
+      <tr><td>4</td><td>所有工具报空名</td><td>工具名被清空（流式传输 bug）</td><td>改代码累加 / 等官方修</td></tr>
+      <tr><td>5</td><td>代码模式死循环</td><td>缺描述字段</td><td>手动补描述，或换标准模式</td></tr>
+      <tr><td>6</td><td>误以为变快了</td><td>缓存命中被当成提速</td><td>对比测试用全新提示词</td></tr>
+      <tr><td>7</td><td>端口被占</td><td>Windows 启动失败</td><td>换 13080 端口</td></tr>
+      <tr><td>8</td><td>空思考被省略报错</td><td>高/最高档工具轮报 400</td><td>序列化时始终保留该字段</td></tr>
+      <tr><td>9</td><td>装包顺序错</td><td>插件树加载失败（致命）</td><td>先装包成功，再写挂载配置</td></tr>
+      <tr><td>10</td><td>钩子大小写没对上</td><td>安全钩子静默失效</td><td>匹配名写小写</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="you">
+  <h2>12. 对你（徐平）有啥用</h2>
+  <div class="key">
+    你是做 AI 产品经理 + 培训 + TikTok 跨境运营的，已经亲手做过好几个 AI 助手（选品/求职/数据分析）。对咱来说，dsh 是<strong>「值得盯着的早期好东西」，不是「立刻要上生产的核心工具」</strong>。
+  </div>
+  <ul>
+    <li><strong>现在就能用的甜头</strong>：用它的"后台模式" + 中文提示词，做数据分析、文档生成、批量处理。成本大约是 Claude 的 1/10~1/30（加上 97% 缓存命中）。你那套"数据分析智能体"的思路，直接挪过来就能跑批。</li>
+    <li><strong>加功能门槛不高</strong>：第 4 节的提速插件是现成能跑的模板，你有 TS/Python 底子，一天能写出第一个插件——适合做"行业专属配置包"这种差异化资产。</li>
+    <li><strong>风险要清醒</strong>：测试期会变、Windows 坑多、官方暂时不收外部改核心的请求。核心生产依赖建议等 0.1.0 正式版。</li>
+    <li><strong>内容红利</strong>：中文教程还是空白（这份手册是头一份系统的）。你做 AI 培训/课程，把 dsh 纳进「Agent 工程」模块，有先发优势。</li>
+    <li><strong>怎么选</strong>：想要开箱就用 → Claude Code；想要不绑 AI + 能定制 + 低成本跑批 → dsh 后台模式更合适；OpenCode 是最像的对手（但没官方后端生态）。</li>
+  </ul>
+</section>
+
+<div class="foot">
+  本说明由 dsh-handbook 全 16 章 + 附录（术语表/官方包速查/Benchmark）+ 速查卡/配置参考/FAQ 精读整理后用大白话改写，基线 dsh 0.1.0-rc.6。<br>
+  测试期迭代快，命令/配置/数据可能随版本变化，以官方更新为准。<br>
+  原始仓库：github.com/Electricitysheep/dsh-handbook ｜ 内容许可 CC BY-NC-SA 4.0 · 示例代码 MIT。
+</div>
+
+</div>
+</body>
+</html>
